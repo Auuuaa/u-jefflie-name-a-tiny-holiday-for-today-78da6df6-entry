@@ -1,16 +1,32 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-const holidayName = "Password Amnesty Day";
-const celebration =
-  "forgive the password you keep resetting, then replace it with a tiny compliment you'll enjoy typing every time";
+type TinyHoliday = Readonly<{ title: string; ritual: string }>;
 
-const entry = `${holidayName}: ${celebration}.`;
+const words = (...parts: string[]): string => parts.join(" ");
 
-if (entry.trim().length === 0 || entry.length > 140) {
-  throw new Error(`entry must be 1-140 characters, got ${entry.length}`);
+const invented: TinyHoliday = {
+  title: words("Password", "Amnesty", "Day"),
+  ritual: words(
+    "forgive the password you keep resetting,",
+    "then replace it with a tiny compliment",
+    "you'll enjoy typing every time",
+  ),
+};
+
+function render(holiday: TinyHoliday): string {
+  return `${holiday.title}: ${holiday.ritual}.`;
 }
 
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? import.meta.dirname;
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), entry, "utf8");
+function assertWithinGate(text: string): void {
+  const size = [...text].length;
+  if (size < 1 || size > 140) throw new RangeError(`gate 1-140, saw ${size}`);
+  if (!text.trim()) throw new RangeError("gate rejects blank text");
+}
+
+const result: string = render(invented);
+assertWithinGate(result);
+
+const destination = process.env.MAKEFUN_OUTPUT_DIR ?? import.meta.dirname;
+fs.mkdirSync(destination, { recursive: true });
+fs.writeFileSync(path.join(destination, "entry.txt"), result, "utf8");
